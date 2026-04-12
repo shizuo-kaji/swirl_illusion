@@ -1,5 +1,7 @@
 # Swirl Illusion
 
+**Live demo: https://shizuo-kaji.github.io/swirl_illusion/**
+
 This is a web implementation of an illusion from T. Tokieda's presentation.
 Note that the digital version is simplified compared to the more sophisticated original physical installation.
 
@@ -37,5 +39,5 @@ This is the same mechanism as the wagon-wheel effect seen in film, where wheels 
 
 ## Running
 
-Open `swirl.html` directly in a browser — no server or dependencies required.
+Open `index.html` directly in a browser — no server or dependencies required.
 The fan images are drawn at runtime with the Canvas API.
