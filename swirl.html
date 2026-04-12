@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8" />
+<title>Swirl</title>
+
+<style>
+  body {
+    font-family: sans-serif;
+    padding: 20px;
+    background: #fff;
+  }
+
+  #stage {
+    position: relative;
+    width: 400px;
+    height: 400px;
+    border: 1px solid #ccc;
+    background: #fff;
+    overflow: hidden;
+  }
+
+  #fan {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    will-change: transform;
+  }
+
+  .controls {
+    margin-top: 16px;
+    display: grid;
+    grid-template-columns: 80px 1fr 48px;
+    gap: 8px 12px;
+    align-items: center;
+    max-width: 400px;
+  }
+
+  .controls label {
+    font-size: 14px;
+    color: #444;
+  }
+
+  .controls span {
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    color: #666;
+  }
+
+  button {
+    margin-top: 12px;
+    padding: 6px 16px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  .explanation {
+    margin-top: 24px;
+    max-width: 480px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #333;
+  }
+
+  .explanation h2 {
+    font-size: 15px;
+    margin: 0 0 6px;
+    color: #111;
+  }
+
+  .explanation p {
+    margin: 0 0 10px;
+  }
+
+  .explanation code {
+    font-family: monospace;
+    background: #f4f4f4;
+    padding: 1px 4px;
+    border-radius: 3px;
+    font-size: 13px;
+  }
+
+  .explanation ul {
+    margin: 4px 0 10px;
+    padding-left: 20px;
+  }
+</style>
+</head>
+<body>
+
+<div id="stage">
+  <canvas id="fan" width="200" height="200"></canvas>
+</div>
+
+<div class="controls">
+  <label>Speed</label>
+  <input type="range" id="slider_speed"  min="0"   max="0.1" step="0.001" value="0.01" />
+  <span id="val_speed">0.010</span>
+
+  <label>Radius</label>
+  <input type="range" id="slider_radius" min="0"   max="100" step="1"    value="20"  />
+  <span id="val_radius">20</span>
+
+  <label>Width</label>
+  <input type="range" id="slider_width"  min="0.1" max="10"  step="0.1"  value="1"   />
+  <span id="val_width">1.0</span>
+
+  <label>Ratio</label>
+  <input type="range" id="slider_ratio"  min="0.1" max="10"  step="0.1"  value="1"   />
+  <span id="val_ratio">1.0</span>
+</div>
+
+<button id="btn01">Image</button>
+
+<div class="explanation">
+  <h2>What is this?</h2>
+  <p>
+    A fan image is moved along a <strong>Lissajous figure</strong> — a looping curve traced by two
+    independent oscillations, one per axis:
+  </p>
+  <p>
+    <code>x(t) = Width · Radius · cos(Ratio · t · Speed · π)</code><br>
+    <code>y(t) =          Radius · sin(         t · Speed · π)</code>
+  </p>
+  <p>
+	With various parametre settings, it creates different patterns.
+  </p>
+  <ul>
+    <li><strong>Speed</strong> — oscillation rate</li>
+    <li><strong>Radius</strong> — amplitude of the path (orbit size).</li>
+    <li><strong>Width</strong> — stretches the x-axis, morphing the circle into an ellipse or figure-8.</li>
+    <li><strong>Ratio</strong> — frequency ratio between axes; different integer ratios produce different Lissajous knots.</li>
+    <li><strong>Image</strong> — cycles through fans of 12 or 24 blades (black/white and colour).</li>
+  </ul>
+</div>
+
+<script>
+  // ---------------------------------------------------------------------------
+  // Fan drawing (replaces draw_fan.py / PNG files)
+  // ---------------------------------------------------------------------------
+  const fanDefs = [
+    { num: 24, colors: ['#ffffff', '#111111'] },           // fan12
+    { num: 48, colors: ['#ffffff', '#111111'] },           // fan24
+    { num: 24, colors: ['#ffff00', '#0000ff', '#ffc0cb'] }, // fanc12
+    { num: 48, colors: ['#ffff00', '#0000ff', '#ffc0cb'] }, // fanc24
+  ];
+
+  function drawFan(canvas, num, colors) {
+    const ctx = canvas.getContext('2d');
+    const cx  = canvas.width  / 2;
+    const cy  = canvas.height / 2;
+    const r   = Math.min(cx, cy);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (let i = 0; i < num; i++) {
+      const a0 = (i / num) * 2 * Math.PI;
+      const a1 = ((i + 1) / num) * 2 * Math.PI;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, r, a0, a1);
+      ctx.closePath();
+      ctx.fillStyle = colors[i % colors.length];
+      ctx.fill();
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Animation
+  // ---------------------------------------------------------------------------
+  const fan = document.getElementById('fan');
+
+  let rate = 0.01 * Math.sqrt(2);
+  let r    = 20;
+  let w    = 1;
+  let p    = 1;
+
+  let startTime = null;
+  let rafId     = null;
+
+  function animate(timestamp) {
+    if (startTime === null) startTime = timestamp;
+    const t = timestamp - startTime; // ms, matches original 1ms-interval counter
+
+    const x = w * r * Math.cos(p * t * rate * Math.PI);
+    const y =     r * Math.sin(    t * rate * Math.PI);
+
+    fan.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`;
+    rafId = requestAnimationFrame(animate);
+  }
+
+  function start() {
+    if (rafId !== null) cancelAnimationFrame(rafId);
+    startTime = null;
+    rafId = requestAnimationFrame(animate);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Controls
+  // ---------------------------------------------------------------------------
+  function bindSlider(id, valId, decimals, setter) {
+    const input   = document.getElementById(id);
+    const display = document.getElementById(valId);
+    input.addEventListener('input', e => {
+      const val = parseFloat(e.target.value);
+      setter(val);
+      display.textContent = val.toFixed(decimals);
+    });
+  }
+
+  bindSlider('slider_speed',  'val_speed',  3, v => { rate = v * Math.sqrt(2); });
+  bindSlider('slider_radius', 'val_radius', 0, v => { r = v; });
+  bindSlider('slider_width',  'val_width',  1, v => { w = v; });
+  bindSlider('slider_ratio',  'val_ratio',  1, v => { p = v; });
+
+  let nimg = 0;
+  document.getElementById('btn01').addEventListener('click', () => {
+    nimg = (nimg + 1) % fanDefs.length;
+    const { num, colors } = fanDefs[nimg];
+    drawFan(fan, num, colors);
+  });
+
+  // ---------------------------------------------------------------------------
+  // Init
+  // ---------------------------------------------------------------------------
+  const { num, colors } = fanDefs[0];
+  drawFan(fan, num, colors);
+  start();
+</script>
+
+</body>
+</html>
