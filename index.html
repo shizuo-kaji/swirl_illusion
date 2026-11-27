@@ -1,231 +1,100 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="ja">
 <head>
-<meta charset="UTF-8" />
-<title>Swirl</title>
-
-<style>
-  body {
-    font-family: sans-serif;
-    padding: 20px;
-    background: #fff;
-  }
-
-  #stage {
-    position: relative;
-    width: 400px;
-    height: 400px;
-    border: 1px solid #ccc;
-    background: #fff;
-    overflow: hidden;
-  }
-
-  #fan {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    will-change: transform;
-  }
-
-  .controls {
-    margin-top: 16px;
-    display: grid;
-    grid-template-columns: 80px 1fr 48px;
-    gap: 8px 12px;
-    align-items: center;
-    max-width: 400px;
-  }
-
-  .controls label {
-    font-size: 14px;
-    color: #444;
-  }
-
-  .controls span {
-    font-size: 13px;
-    font-variant-numeric: tabular-nums;
-    color: #666;
-  }
-
-  button {
-    margin-top: 12px;
-    padding: 6px 16px;
-    font-size: 14px;
-    cursor: pointer;
-  }
-
-  .explanation {
-    margin-top: 24px;
-    max-width: 480px;
-    font-size: 14px;
-    line-height: 1.6;
-    color: #333;
-  }
-
-  .explanation h2 {
-    font-size: 15px;
-    margin: 0 0 6px;
-    color: #111;
-  }
-
-  .explanation p {
-    margin: 0 0 10px;
-  }
-
-  .explanation code {
-    font-family: monospace;
-    background: #f4f4f4;
-    padding: 1px 4px;
-    border-radius: 3px;
-    font-size: 13px;
-  }
-
-  .explanation ul {
-    margin: 4px 0 10px;
-    padding-left: 20px;
-  }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f7f2">
+  <title data-en="Swirl Illusion — Motion experiment">Swirl Illusion — 回転の錯視実験</title>
+  <link rel="stylesheet" href="swirl.css">
+  <script src="swirl.js" defer></script>
 </head>
-<body>
+<body id="top">
+  <header class="masthead">
+    <div class="container masthead-inner">
+      <a class="brand" href="#top" aria-label="Swirl Lab ページ先頭へ" data-en-label="Swirl Lab, back to top"><span class="brand-disc" aria-hidden="true"></span>Swirl Lab</a>
+      <div class="header-actions">
+        <a href="#experiment" data-en="Experiment">実験する</a>
+        <div class="languages" role="group" aria-label="表示言語" data-en-label="Display language">
+          <button type="button" lang="ja" data-language="ja" aria-pressed="true">日本語</button>
+          <button type="button" lang="en" data-language="en" aria-pressed="false">English</button>
+        </div>
+      </div>
+    </div>
+  </header>
 
-<div id="stage">
-  <canvas id="fan" width="200" height="200"></canvas>
-</div>
+  <main class="container">
+    <div class="intro">
+      <div>
+        <h1 lang="en">Swirl <em>Illusion</em></h1>
+        <p data-en="Does the disc really spin? Change its path and stripe pattern to explore the illusion.">円盤は本当に回っている？　軌道と縞模様を変えて、回転の錯視を観察しよう。</p>
+      </div>
+      <div class="orbit-art" aria-hidden="true">
+        <i style="--n:0"></i><i style="--n:1"></i><i style="--n:2"></i><i style="--n:3"></i><i style="--n:4"></i><i style="--n:5"></i><i style="--n:6"></i><i style="--n:7"></i><i style="--n:8"></i><i style="--n:9"></i><i style="--n:10"></i><i style="--n:11"></i>
+      </div>
+    </div>
 
-<div class="controls">
-  <label>Speed</label>
-  <input type="range" id="slider_speed"  min="0"   max="0.1" step="0.001" value="0.01" />
-  <span id="val_speed">0.010</span>
+    <div class="experiment" id="experiment">
+      <section class="viewer panel" id="viewer" aria-labelledby="viewer-title">
+        <div class="panel-head">
+          <h2 id="viewer-title"><span class="view-icon" aria-hidden="true"></span><span data-en="Viewer">観察画面</span></h2>
+          <button type="button" class="text-button" id="expand" hidden><span class="expand-icon" aria-hidden="true"></span><span id="expand-label">拡大</span></button>
+        </div>
+        <div class="plot">
+          <div class="plot-grid" aria-hidden="true"><i class="axis x-axis"></i><i class="axis y-axis"></i><b class="axis-label x-label">x</b><b class="axis-label y-label">y</b></div>
+          <canvas id="scene" role="img" data-en="Your browser does not support Canvas." data-en-label="A striped disc moving along a path while keeping its orientation." aria-label="縞模様の円盤が、向きを保ったまま軌道に沿って移動するシミュレーション">このブラウザーは Canvas に対応していません。</canvas>
+          <div class="registration" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <div class="plot-caption"><span><span data-en="Path">軌道</span> <b id="shape-name">円</b></span><span><span data-en="Ratio">振動数比</span> <i>x : y</i><b id="ratio-readout">1 : 1</b></span></div>
+        </div>
+        <div class="transport">
+          <button type="button" class="play-button" id="play" data-playing="false"><span class="play-icon" aria-hidden="true"></span><span data-play-label>再生</span></button>
+          <label class="guide-switch"><input type="checkbox" id="guides"><span class="switch-track" aria-hidden="true"></span><span data-en="Show guides">ガイドを表示</span></label>
+        </div>
+      </section>
 
-  <label>Radius</label>
-  <input type="range" id="slider_radius" min="0"   max="100" step="1"    value="20"  />
-  <span id="val_radius">20</span>
+      <section class="settings panel" aria-labelledby="settings-title">
+        <div class="panel-head">
+          <h2 id="settings-title"><span class="tune-icon" aria-hidden="true"><i></i><i></i><i></i></span><span data-en="Settings">実験設定</span></h2>
+          <button type="button" class="text-button" id="reset"><span class="reset-icon" aria-hidden="true">↺</span><span data-en="Reset">初期化</span></button>
+        </div>
+        <div class="settings-body">
+          <fieldset class="presets"><legend data-en="Path presets">軌道のプリセット</legend>
+            <div class="preset-list">
+              <button type="button" data-preset="circle" aria-pressed="true"><i class="curve-icon circle" aria-hidden="true"></i><span data-en="Circle">円</span></button>
+              <button type="button" data-preset="ellipse" aria-pressed="false"><i class="curve-icon ellipse" aria-hidden="true"></i><span data-en="Ellipse">楕円</span></button>
+              <button type="button" data-preset="eight" aria-pressed="false"><i class="curve-icon eight" aria-hidden="true">∞</i><span data-en="Figure eight">8の字</span></button>
+            </div>
+          </fieldset>
+          <div class="sliders">
+            <div class="parameter">
+              <label for="speed"><span data-en="Speed">速度</span> <i>f</i></label><span class="reading"><output for="speed" id="speed-value">4.0</output> <small>Hz</small></span>
+              <input type="range" id="speed" min="0" max="70.7" step="0.1" value="4" aria-describedby="speed-hint"><span class="sr-only" id="speed-hint" data-en="Vertical cycles per second">縦方向の1秒あたりの往復回数</span>
+            </div>
+            <div class="parameter">
+              <label for="radius"><span data-en="Radius">半径</span> <i>R</i></label><span class="reading"><output for="radius" id="radius-value">20</output></span>
+              <input type="range" id="radius" min="0" max="100" step="1" value="20" aria-describedby="radius-hint"><span class="sr-only" id="radius-hint" data-en="Amplitude of vertical motion">軌道の縦方向の振幅</span>
+            </div>
+            <div class="parameter">
+              <label for="width"><span data-en="Width">横幅</span> <i>w</i></label><span class="reading"><output for="width" id="width-value">1.0</output> <small data-en="×">倍</small></span>
+              <input type="range" id="width" min="0.1" max="10" step="0.1" value="1" aria-describedby="width-hint"><span class="sr-only" id="width-hint" data-en="Horizontal amplitude multiplier">横方向の振幅を何倍にするか</span>
+            </div>
+            <div class="parameter">
+              <label for="ratio"><span data-en="Frequency ratio">周波数比</span> <i>q</i></label><span class="reading"><output for="ratio" id="ratio-value">1.0</output></span>
+              <input type="range" id="ratio" min="0.1" max="10" step="0.1" value="1" aria-describedby="ratio-hint"><span class="sr-only" id="ratio-hint" data-en="Horizontal frequency divided by vertical frequency">横の振動数を縦の振動数で割った値</span>
+            </div>
+          </div>
+          <fieldset class="patterns"><legend data-en="Disc pattern">円盤の模様</legend>
+            <div class="pattern-list">
+              <label><input type="radio" name="pattern" value="0" checked><span><i class="disc" aria-hidden="true"></i><span data-en="B&amp;W · wide">白黒・粗</span></span></label>
+              <label><input type="radio" name="pattern" value="1"><span><i class="disc fine" aria-hidden="true"></i><span data-en="B&amp;W · narrow">白黒・細</span></span></label>
+              <label><input type="radio" name="pattern" value="2"><span><i class="disc color" aria-hidden="true"></i><span data-en="Color · wide">カラー・粗</span></span></label>
+              <label><input type="radio" name="pattern" value="3"><span><i class="disc color fine" aria-hidden="true"></i><span data-en="Color · narrow">カラー・細</span></span></label>
+            </div>
+          </fieldset>
+        </div>
+      </section>
+    </div>
 
-  <label>Width</label>
-  <input type="range" id="slider_width"  min="0.1" max="10"  step="0.1"  value="1"   />
-  <span id="val_width">1.0</span>
-
-  <label>Ratio</label>
-  <input type="range" id="slider_ratio"  min="0.1" max="10"  step="0.1"  value="1"   />
-  <span id="val_ratio">1.0</span>
-</div>
-
-<button id="btn01">Image</button>
-
-<div class="explanation">
-  <h2>What is this?</h2>
-  <p>
-    A fan image is moved along a <strong>Lissajous figure</strong> — a looping curve traced by two
-    independent oscillations, one per axis:
-  </p>
-  <p>
-    <code>x(t) = Width · Radius · cos(Ratio · t · Speed · π)</code><br>
-    <code>y(t) =          Radius · sin(         t · Speed · π)</code>
-  </p>
-  <p>
-	With various parametre settings, it creates different patterns.
-  </p>
-  <ul>
-    <li><strong>Speed</strong> — oscillation rate</li>
-    <li><strong>Radius</strong> — amplitude of the path (orbit size).</li>
-    <li><strong>Width</strong> — stretches the x-axis, morphing the circle into an ellipse or figure-8.</li>
-    <li><strong>Ratio</strong> — frequency ratio between axes; different integer ratios produce different Lissajous knots.</li>
-    <li><strong>Image</strong> — cycles through fans of 12 or 24 blades (black/white and colour).</li>
-  </ul>
-</div>
-
-<script>
-  // ---------------------------------------------------------------------------
-  // Fan drawing (replaces draw_fan.py / PNG files)
-  // ---------------------------------------------------------------------------
-  const fanDefs = [
-    { num: 24, colors: ['#ffffff', '#111111'] },           // fan12
-    { num: 48, colors: ['#ffffff', '#111111'] },           // fan24
-    { num: 24, colors: ['#ffff00', '#0000ff', '#ffc0cb'] }, // fanc12
-    { num: 48, colors: ['#ffff00', '#0000ff', '#ffc0cb'] }, // fanc24
-  ];
-
-  function drawFan(canvas, num, colors) {
-    const ctx = canvas.getContext('2d');
-    const cx  = canvas.width  / 2;
-    const cy  = canvas.height / 2;
-    const r   = Math.min(cx, cy);
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    for (let i = 0; i < num; i++) {
-      const a0 = (i / num) * 2 * Math.PI;
-      const a1 = ((i + 1) / num) * 2 * Math.PI;
-      ctx.beginPath();
-      ctx.moveTo(cx, cy);
-      ctx.arc(cx, cy, r, a0, a1);
-      ctx.closePath();
-      ctx.fillStyle = colors[i % colors.length];
-      ctx.fill();
-    }
-  }
-
-  // ---------------------------------------------------------------------------
-  // Animation
-  // ---------------------------------------------------------------------------
-  const fan = document.getElementById('fan');
-
-  let rate = 0.01 * Math.sqrt(2);
-  let r    = 20;
-  let w    = 1;
-  let p    = 1;
-
-  let startTime = null;
-  let rafId     = null;
-
-  function animate(timestamp) {
-    if (startTime === null) startTime = timestamp;
-    const t = timestamp - startTime; // ms, matches original 1ms-interval counter
-
-    const x = w * r * Math.cos(p * t * rate * Math.PI);
-    const y =     r * Math.sin(    t * rate * Math.PI);
-
-    fan.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`;
-    rafId = requestAnimationFrame(animate);
-  }
-
-  function start() {
-    if (rafId !== null) cancelAnimationFrame(rafId);
-    startTime = null;
-    rafId = requestAnimationFrame(animate);
-  }
-
-  // ---------------------------------------------------------------------------
-  // Controls
-  // ---------------------------------------------------------------------------
-  function bindSlider(id, valId, decimals, setter) {
-    const input   = document.getElementById(id);
-    const display = document.getElementById(valId);
-    input.addEventListener('input', e => {
-      const val = parseFloat(e.target.value);
-      setter(val);
-      display.textContent = val.toFixed(decimals);
-    });
-  }
-
-  bindSlider('slider_speed',  'val_speed',  3, v => { rate = v * Math.sqrt(2); });
-  bindSlider('slider_radius', 'val_radius', 0, v => { r = v; });
-  bindSlider('slider_width',  'val_width',  1, v => { w = v; });
-  bindSlider('slider_ratio',  'val_ratio',  1, v => { p = v; });
-
-  let nimg = 0;
-  document.getElementById('btn01').addEventListener('click', () => {
-    nimg = (nimg + 1) % fanDefs.length;
-    const { num, colors } = fanDefs[nimg];
-    drawFan(fan, num, colors);
-  });
-
-  // ---------------------------------------------------------------------------
-  // Init
-  // ---------------------------------------------------------------------------
-  const { num, colors } = fanDefs[0];
-  drawFan(fan, num, colors);
-  start();
-</script>
-
+    <footer data-en="Based on an optical illusion demonstrated by T. Tokieda.">T. Tokieda の講演で紹介された錯視の実演をもとに制作。</footer>
+  </main>
 </body>
 </html>

@@ -1,43 +1,15 @@
 # Swirl Illusion
 
-**Live demo: https://shizuo-kaji.github.io/swirl_illusion/**
+[Open the demo](https://shizuo-kaji.github.io/swirl_illusion/)
 
-This is a web implementation of an illusion from T. Tokieda's presentation.
-Note that the digital version is simplified compared to the more sophisticated original physical installation.
+Change the path and stripe pattern to explore the illusion of rotation.
 
-## How it works
+To run locally, keep `index.html`, `swirl.css`, and `swirl.js` in the same folder and open `index.html` in a browser.
 
-The fan is translated along a Lissajous figure — a closed parametric curve produced by two
-sinusoidal oscillations, one per axis:
+Based on an optical illusion demonstrated by T. Tokieda.
 
-```
-x(t) = Width · Radius · cos(Ratio · t · Speed · π)
-y(t) =         Radius · sin(         t · Speed · π)
-```
+軌道と縞模様を変えて、回転の錯視を観察できます。
 
-When Width = 1 and Ratio = 1 this is a circle. Changing Ratio to 2 produces a figure-8;
-other ratios produce various knots. Changing Width stretches the x-axis into an ellipse.
+手元で使うには `index.html`、`swirl.css`、`swirl.js` を同じフォルダーに置き、`index.html` をブラウザーで開きます。
 
-## The illusion
-
-The fan images have N-fold rotational symmetry (N = 12 or 24 blades). A fan rotated by
-any multiple of 360°/N looks identical. Because of this, the visual system cannot tell
-a small translation apart from a small rotation — it picks whichever explanation requires
-less apparent motion.
-
-This is the same mechanism as the wagon-wheel effect seen in film, where wheels appear to spin backwards. Leon Glass's [Glass patterns](http://www.scholarpedia.org/article/Glass_patterns) may also be related.
-
-## Controls
-
-| Control | Effect |
-|---------|--------|
-| Speed | Oscillation rate. Small changes can flip the perceived rotation direction. |
-| Radius | Size of the orbit — how far the fan travels from center. |
-| Width | Stretches the x-axis; turns a circle into an ellipse or figure-8. |
-| Ratio | Frequency ratio between x and y axes; changes the Lissajous knot shape. |
-| Image button | Cycles through the four fan images. |
-
-## Running
-
-Open `index.html` directly in a browser — no server or dependencies required.
-The fan images are drawn at runtime with the Canvas API.
+T. Tokieda の講演で紹介された錯視の実演をもとに制作しました。
